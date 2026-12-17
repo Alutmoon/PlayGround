@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Frost Rush</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game" width="960" height="540" aria-label="Frost Rush downhill game"></canvas>
+
+  <div id="hud">
+    <div class="brand"><span class="logo">◆</span><b>FROST RUSH</b></div>
+    <div class="stats">
+      <div><span>SCORE</span><strong id="score">00000</strong></div>
+      <div><span>BEST</span><strong id="best">00000</strong></div>
+    </div>
+    <div class="speed"><span id="speed">72</span><small>KM/H</small></div>
+  </div>
+
+  <div id="start" class="panel">
+    <div class="eyebrow">ALPINE RUN // 01</div>
+    <h1>FROST<br><em>RUSH</em></h1>
+    <p>Carve the mountain. Chase the summit.</p>
+    <button id="play">START RUN <span>▶</span></button>
+    <div class="keys"><b>← →</b> steer &nbsp; <b>↑</b> jump &nbsp; <b>SPACE</b> boost</div>
+  </div>
+
+  <div id="gameover" class="panel hidden">
+    <div class="eyebrow">RUN ENDED</div>
+    <h2 id="finalScore">00000</h2>
+    <p id="finalText">You hit the rocks.</p>
+    <button id="retry">RUN AGAIN <span>↻</span></button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="touch">
+    <button data-action="left" aria-label="Move left">◀</button>
+    <button data-action="jump" aria-label="Jump">▲</button>
+    <button data-action="boost" aria-label="Boost">⚡</button>
+    <button data-action="right" aria-label="Move right">▶</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
