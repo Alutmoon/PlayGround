@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101c22" />
+  <title>Roda Raya — Bengkel Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><strong>RODA RAYA</strong><small>BENGKEL SIMULATOR</small></div></div>
+      <div class="shop-status"><span class="open-dot"></span> WORKSHOP OPEN <i></i><span>DAY 01</span></div>
+      <div class="top-stats"><div><small>CASH</small><strong id="cash">Rp 250.000</strong></div><div><small>REPUTATION</small><strong class="rep"><span>★</span> <b id="rep">4.8</b></strong></div><button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫</button></div>
+    </header>
+    <section class="work-area">
+      <div id="world" class="world" aria-label="Interactive 3D motorcycle workshop">
+        <div class="world-vignette"></div>
+        <div class="scene-tag"><span class="live-dot"></span> LIVE WORKSHOP <span class="tag-divider"></span><span id="viewName">SIDE VIEW</span></div>
+        <div class="view-controls"><button id="rotateBtn" class="view-btn" title="Rotate view">⟳ <span>ROTATE</span></button><button id="resetViewBtn" class="view-btn" title="Reset camera">⌖ <span>RESET</span></button></div>
+        <div class="canvas-hint" id="canvasHint"><span class="hint-crosshair">⌖</span> DRAG TO ORBIT <b>·</b> CLICK A PART TO SELECT</div>
+        <div class="canvas-loading" id="loading"><div class="loader-wheel"></div><span>PREPARING YOUR WORKSHOP</span></div>
+        <div id="toast" class="toast" aria-live="polite"></div>
+      </div>
+      <aside class="job-panel panel">
+        <div class="panel-kicker"><span>01</span> ACTIVE JOB <span class="kicker-line"></span><button id="skipJob" class="text-btn">ABANDON ↗</button></div>
+        <div class="customer-row"><div class="avatar" id="avatar">MR</div><div class="customer-info"><strong id="customer">Maya Putri</strong><span id="bikeName">Honda Supra X 125 <i>·</i> 2018</span></div><span class="priority" id="priority">NORMAL</span></div>
+        <div class="complaint"><span class="quote-mark">“</span><p id="complaint">Motor susah hidup pagi-pagi, kadang harus distarter berkali-kali.</p></div>
+        <div class="job-divider"></div>
+        <div class="task-heading"><div><small>REPAIR ORDER</small><strong id="taskCount">0 / 3 COMPLETE</strong></div><div class="progress-ring" id="progressRing"><b id="progressPct">0%</b></div></div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+        <div id="taskList" class="task-list"></div>
+        <div class="job-footer"><div><small>ESTIMATED PAY</small><strong id="payout">Rp 185.000</strong></div><div class="time-est"><span>◷</span> <b id="timeEstimate">8 MIN</b></div></div>
+      </aside>
+      <section class="action-panel panel">
+        <div class="action-top"><div><div class="panel-kicker"><span>02</span> SERVICE BAY <span class="kicker-line"></span></div><h1 id="stepTitle">Ready to get your hands dirty?</h1><p id="stepDescription">Select a tool, then click the matching part on the motorcycle.</p></div><div class="step-count" id="stepCounter">01 <span>/ 03</span></div></div>
+        <div class="action-bottom">
+          <div class="tool-area"><div class="tool-label">YOUR TOOLKIT <span>CHOOSE A TOOL</span></div><div class="toolkit" id="toolkit"></div></div>
+          <div class="selected-part"><span class="part-icon">⌖</span><div><small>SELECTED PART</small><strong id="selectedPart">None selected</strong></div><button id="clearPart" title="Clear selection">×</button></div>
+          <button id="useTool" class="use-button" disabled><span class="use-icon">↗</span><span id="useLabel">SELECT A PART</span></button>
+        </div>
+      </section>
+      <aside class="parts-panel panel">
+        <div class="panel-kicker"><span>03</span> BIKE STATUS <span class="kicker-line"></span><span class="status-pill"><i></i> IN BAY</span></div>
+        <div class="bike-summary"><div class="bike-thumb">125<span>cc</span></div><div><strong>UNDERBONE</strong><small>INDONESIAN STREET CLASSIC</small></div></div>
+        <div class="condition-title">CONDITION CHECK <span id="conditionText">NEEDS SERVICE</span></div>
+        <div class="condition-meter"><div class="meter-label"><span>ENGINE</span><span id="engineCondition">62%</span></div><div class="meter-track"><i id="engineMeter" style="width:62%"></i></div></div>
+        <div class="condition-meter"><div class="meter-label"><span>DRIVETRAIN</span><span id="driveCondition">78%</span></div><div class="meter-track"><i class="green" id="driveMeter" style="width:78%"></i></div></div>
+        <div class="condition-meter"><div class="meter-label"><span>TIRES &amp; BRAKES</span><span id="tireCondition">54%</span></div><div class="meter-track"><i class="orange" id="tireMeter" style="width:54%"></i></div></div>
+        <div class="parts-tip"><span>✦</span><p><b>Mechanic tip</b><br><span id="tipText">Every good repair starts with a careful diagnosis.</span></p></div>
+        <button id="nextJob" class="next-job" hidden>TAKE NEXT CUSTOMER <span>→</span></button>
+      </aside>
+      <div class="bottom-note"><span>RODA RAYA GARAGE</span><span>Jl. Pahlawan No. 17, Yogyakarta <b>·</b> ID</span><span>BUILT FOR THE ROAD <b>↗</b></span></div>
+    </section>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
