@@ -77,6 +77,18 @@ function beam(parent, a, b, radius, material, id = null, radial = 10) {
   obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return obj;
 }
 function torus(parent, radius, tube, pos, material, id = null) { return mesh(new THREE.TorusGeometry(radius, tube, 10, 36), material, pos, parent, id); }
+function profilePanel(parent, points, width, material, id = 'body', x = 0) {
+  const shape = new THREE.Shape();
+  points.forEach(([z, y], i) => {
+    const px = -z;
+    if (i === 0) shape.moveTo(px, y); else shape.lineTo(px, y);
+  });
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .018, bevelThickness: .012 });
+  const panel = mesh(geometry, material, [x - width / 2, 0, 0], parent, id);
+  panel.rotation.y = Math.PI / 2;
+  return panel;
+}
 function addGarage() {
   box(scene, [18, 8, .2], [0, 3.8, -3.1], mats.wall);
   box(scene, [18, .24, .26], [0, 2.15, -2.94], mats.wallDark);
@@ -121,9 +133,9 @@ function makeTextSprite(text, color, background) {
 }
 function addWheel(z, id) {
   const x = 0, y = .56, group = new THREE.Group(); group.position.set(x, y, z); scene.add(group);
-  const tire = torus(group, .48, .105, [0, 0, 0], mats.rubber, id); tire.rotation.y = Math.PI / 2;
-  const rim = torus(group, .365, .025, [0, 0, 0], mats.chrome, id); rim.rotation.y = Math.PI / 2;
-  const inner = torus(group, .31, .012, [0, 0, 0], mats.darkMetal, id); inner.rotation.y = Math.PI / 2;
+  const tire = torus(group, .39, .075, [0, 0, 0], mats.rubber, id); tire.rotation.y = Math.PI / 2;
+  const rim = torus(group, .315, .022, [0, 0, 0], mats.chrome, id); rim.rotation.y = Math.PI / 2;
+  const inner = torus(group, .27, .01, [0, 0, 0], mats.darkMetal, id); inner.rotation.y = Math.PI / 2;
   for (const side of [-.075, .075]) {
     const hub = cylinder(group, .12, .12, .07, [side, 0, 0], mats.metal, id, 20); hub.rotation.z = Math.PI / 2;
     for (let i = 0; i < 10; i++) {
@@ -131,9 +143,10 @@ function addWheel(z, id) {
       beam(group, [side, Math.sin(a) * .1, Math.cos(a) * .1], [side * .55, Math.sin(a + 2.3) * .34, Math.cos(a + 2.3) * .34], .008, mats.chrome, id, 6);
     }
   }
-  for (let i = 0; i < 28; i++) {
-    const a = i * Math.PI / 14;
-    const nub = box(group, [.19, .035, .026], [0, Math.sin(a) * .567, Math.cos(a) * .567], mats.black, id);
+  // Fine, shallow tread blocks suit a street-going Indonesian bebek tire.
+  for (let i = 0; i < 36; i++) {
+    const a = i * Math.PI / 18;
+    const nub = box(group, [.13, .012, .008], [0, Math.sin(a) * .463, Math.cos(a) * .463], mats.black, id);
     nub.rotation.x = -a;
   }
   return group;
@@ -171,31 +184,56 @@ function addBike() {
   // Battery box under the seat
   box(bike, [.28, .34, .32], [-.12, 1.12, -.44], mats.black, 'battery', 'Battery');
   box(bike, [.03, .17, .2], [-.28, 1.13, -.44], mats.darkMetal, 'battery');
-  // Body panels / step-through fairing
-  const body = mesh(new THREE.BoxGeometry(.37, .22, .93), mats.red, [0, 1.3, -.35], bike, 'body', 'Fuel tank and side cover');
-  body.rotation.x = -.16;
-  const tank = mesh(new THREE.SphereGeometry(1, 24, 16), mats.redLight, [0, 1.43, -.25], bike, 'body');
-  tank.scale.set(.205, .2, .36);
-  const sideCover = mesh(new THREE.BoxGeometry(.38, .32, .45), mats.red, [0, 1.12, -.57], bike, 'body'); sideCover.rotation.x = -.12;
-  box(bike, [.41, .105, .93], [0, 1.53, -.72], mats.seat, 'seat');
-  // Brand stripe and side emblem
-  box(bike, [.012, .035, .43], [-.197, 1.29, -.4], mats.cream, 'body');
-  const logo = makeTextSprite('SUPRA', '#f4e4c3', '#a84335'); logo.position.set(-.205, 1.18, -.56); logo.scale.set(.38, .105, 1); bike.add(logo);
-  // Front leg shield and mudguards
-  const shield = mesh(new THREE.BoxGeometry(.2, .65, .27), mats.red, [0, 1.22, .78], bike, 'body'); shield.rotation.x = -.2;
-  const frontFender = mesh(new THREE.BoxGeometry(.35, .1, .72), mats.redLight, [0, 1.04, 1.18], bike, 'frontTire'); frontFender.rotation.x = -.16;
-  const rearFender = mesh(new THREE.BoxGeometry(.32, .08, .72), mats.red, [0, 1.09, -1.05], bike, 'rearTire'); rearFender.rotation.x = .08;
+  // Step-through frame and shaped Supra-style body panels (front is +Z).
+  // The open waist between apron and rear side cover is a defining underbone silhouette.
+  for (const side of [-1, 1]) {
+    profilePanel(bike, [
+      [-1.03, 1.24], [-.94, 1.43], [-.72, 1.51], [-.48, 1.48], [-.25, 1.39], [.02, 1.35], [.2, 1.2], [.13, 1.04], [-.14, .99], [-.39, 1.04], [-.69, 1.05], [-.91, 1.1],
+    ], .035, mats.red, 'body', side * .17);
+    // A small dark knee-grip insert keeps the apron from reading as a flat slab.
+    box(bike, [.018, .17, .075], [side * .205, 1.17, .43], mats.black, 'body');
+    // Slim ivory/red graphics follow the molded side cover rather than floating over a box.
+    const stripe = box(bike, [.012, .035, .43], [side * .194, 1.3, -.49], mats.cream, 'body');
+    stripe.rotation.x = -.12;
+    const logo = makeTextSprite('SUPRA', '#f4e4c3', '#a84335');
+    logo.position.set(side * .207, 1.19, -.66); logo.scale.set(.34, .095, 1); logo.material.depthWrite = false; bike.add(logo);
+  }
+  // Full-width front apron with a raised headlight cowl and tucked-in lower leg shield.
+  profilePanel(bike, [
+    [.9, 1.42], [.86, 1.64], [.69, 1.79], [.43, 1.76], [.3, 1.6], [.38, 1.43], [.53, 1.29], [.59, 1.08], [.77, 1.02], [.9, 1.16],
+  ], .4, mats.red, 'body', 0);
+  // Long, narrow two-up saddle with a slightly raised pillion section.
+  const seatBase = box(bike, [.34, .09, .89], [0, 1.48, -.68], mats.black, 'seat'); seatBase.rotation.x = -.025;
+  const saddle = mesh(new THREE.SphereGeometry(1, 24, 14), mats.seat, [0, 1.535, -.68], bike, 'seat');
+  saddle.scale.set(.19, .075, .47);
+  const pillion = mesh(new THREE.SphereGeometry(1, 20, 12), mats.seat, [0, 1.55, -.94], bike, 'seat');
+  pillion.scale.set(.17, .065, .22);
+  // Low step-through footboard and narrow center tunnel.
+  box(bike, [.38, .075, .54], [0, .87, .04], mats.black, 'body');
+  box(bike, [.15, .12, .48], [0, .94, .02], mats.darkMetal, 'body');
+  // Thin molded mudguards trace the tire arc, a typical narrow underbone profile.
+  const addMudguard = (centerZ, material, id) => {
+    const points = [];
+    for (let i = 0; i <= 16; i++) {
+      const angle = -1.12 + i * (2.24 / 16);
+      points.push(new THREE.Vector3(0, .56 + .5 * Math.cos(angle), centerZ + .5 * Math.sin(angle)));
+    }
+    const curve = new THREE.CatmullRomCurve3(points);
+    mesh(new THREE.TubeGeometry(curve, 28, .052, 8, false), material, null, bike, id);
+  };
+  addMudguard(1.22, mats.redLight, 'frontTire');
+  addMudguard(-1.1, mats.red, 'rearTire');
   // Fork pair and fork gaiters
   for (const x of [-.15, .15]) {
     beam(bike, [x, .63, 1.18], [x * .7, 1.62, .47], .038, mats.chrome);
     beam(bike, [x, 1.15, .82], [x, 1.4, .64], .055, mats.darkMetal);
   }
   // Headlight, indicators and front cowl
-  const head = mesh(new THREE.SphereGeometry(.18, 18, 14), mats.cream, [0, 1.74, .55], bike, 'body'); head.scale.set(1.15, .72, .62);
-  const lamp = mesh(new THREE.SphereGeometry(.102, 14, 10), mats.glass, [0, 1.76, .66], bike, 'body'); lamp.scale.set(1.1, .8, .45);
-  for (const x of [-.29, .29]) {
-    beam(bike, [x * .55, 1.56, .57], [x, 1.56, .57], .022, mats.darkMetal);
-    const signal = mesh(new THREE.SphereGeometry(.055, 10, 8), mats.gold, [x, 1.56, .57], bike); signal.scale.set(1.3, .8, .8);
+  const head = mesh(new THREE.SphereGeometry(1, 24, 16), mats.redLight, [0, 1.68, .75], bike, 'body'); head.scale.set(.27, .2, .14);
+  const lamp = mesh(new THREE.SphereGeometry(1, 20, 12), mats.cream, [0, 1.7, .88], bike, 'body'); lamp.scale.set(.17, .105, .055);
+  for (const x of [-.3, .3]) {
+    beam(bike, [x * .55, 1.56, .72], [x, 1.56, .72], .022, mats.darkMetal);
+    const signal = mesh(new THREE.SphereGeometry(.055, 10, 8), mats.gold, [x, 1.56, .73], bike); signal.scale.set(1.3, .8, .8);
   }
   // Handlebar, grips, mirrors
   beam(bike, [-.46, 1.88, .53], [.46, 1.88, .53], .025, mats.metal);
@@ -214,6 +252,10 @@ function addBike() {
   // Brake rotor, caliper and front hub
   const disc = torus(bike, .25, .025, [-.09, .56, 1.22], mats.chrome, 'brake'); disc.rotation.y = Math.PI / 2;
   const caliper = box(bike, [.13, .22, .1], [-.19, .72, 1.2], mats.gold, 'brake'); caliper.rotation.z = -.2;
+  // The rotor sits close behind the tire from some camera angles, so give it
+  // a forgiving invisible raycast target without changing the visible model.
+  const brakeHitTarget = mesh(new THREE.SphereGeometry(.23, 16, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false }), [-.16, .56, 1.22], bike, 'brake');
+  brakeHitTarget.castShadow = false; brakeHitTarget.receiveShadow = false;
   // kickstand and little service-bay mat
   beam(bike, [-.17, .43, -.25], [-.23, .08, -.4], .022, mats.darkMetal);
   const mat = mesh(new THREE.CylinderGeometry(1.2, 1.2, .025, 56), new THREE.MeshStandardMaterial({ color: '#65726a', roughness: .9 }), [0, -.005, 0]);
@@ -372,7 +414,11 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(pickables, false)[0];
+  const hits = raycaster.intersectObjects(pickables, false);
+  const targetPart = job.tasks[taskIndex]?.part;
+  // Repair targets may sit just behind a fairing. If the ray reaches the task
+  // target too, prefer that mesh so the pulsing target marker remains actionable.
+  const hit = hits.find((item) => item.object.userData.partId === targetPart) || hits[0];
   if (hit && hit.object.userData.partId) moveSelection(hit.object.userData.partId);
 });
 $('useTool').addEventListener('click', () => {
